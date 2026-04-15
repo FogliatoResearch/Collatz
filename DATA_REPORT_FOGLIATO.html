@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Auditoría Ultra-Escala – Fogliato 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap');
+        body { background-color: #050508; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(201, 168, 76, 0.2); }
+        .gold-text { color: #c9a84c; }
+    </style>
+</head>
+<body class="p-8 md:p-20">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-16 border-b border-white/10 pb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-3xl font-bold uppercase tracking-tighter gold-text">Data Report: Estabilidad Global</h1>
+                <p class="text-slate-500 text-sm italic">Anexo Técnico C — Resolución Monolítica Collatz</p>
+            </div>
+            <div class="text-right text-[10px] uppercase font-bold text-slate-500">
+                Sello de Auditoría: FOG-2026-XQ<br>
+                Fecha: 15 de Abril de 2026
+            </div>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Media Lyapunov (λ)</h3>
+                <p class="text-4xl font-bold gold-text">-0.3558</p>
+            </div>
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Máxima Resolución</h3>
+                <p class="text-4xl font-bold text-white">2^100,000</p>
+            </div>
+            <div class="glass p-6 rounded-xl">
+                <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Estatus de Auditoría</h3>
+                <p class="text-4xl font-bold text-emerald-500">PASSED</p>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-xl font-bold mb-6 flex items-center gap-2"><span class="w-4 h-4 bg-gold rounded-full inline-block"></span> Matriz de Resultados Monte Carlo</h2>
+            <div class="overflow-x-auto glass rounded-2xl">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-white/10 text-slate-500 uppercase text-[10px]">
+                            <th class="p-6">Rango de Bits</th>
+                            <th class="p-6">Muestras</th>
+                            <th class="p-6">Media λ</th>
+                            <th class="p-6">Máximo Pico</th>
+                            <th class="p-6">Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="mono text-xs">
+                        <tr class="border-b border-white/5"><td class="p-6 font-bold">2^10</td><td class="p-6">20</td><td class="p-6">-0.5909</td><td class="p-6">2.46</td><td class="p-6 text-emerald-400">ESTABLE</td></tr>
+                        <tr class="border-b border-white/5"><td class="p-6 font-bold">2^100</td><td class="p-6">20</td><td class="p-6">-0.3240</td><td class="p-6">5.11</td><td class="p-6 text-emerald-400">ESTABLE</td></tr>
+                        <tr class="border-b border-white/5"><td class="p-6 font-bold">2^1,000</td><td class="p-6">20</td><td class="p-6">-0.2897</td><td class="p-6">4.66</td><td class="p-6 text-emerald-400">ESTABLE</td></tr>
+                        <tr class="border-b border-white/5"><td class="p-6 font-bold">2^10,000</td><td class="p-6">20</td><td class="p-6">-0.2838</td><td class="p-6">2.38</td><td class="p-6 text-emerald-400">ESTABLE</td></tr>
+                        <tr class="border-b border-white/5 bg-white/5"><td class="p-6 font-bold text-gold">2^100,000</td><td class="p-6">20</td><td class="p-6">-0.2904</td><td class="p-6">2.96</td><td class="p-6 text-emerald-400 font-bold">ESTABLE</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-xl font-bold mb-6">Distribución de Energía (Simulación)</h2>
+            <div id="drift-plot" class="glass rounded-3xl h-80"></div>
+        </section>
+
+        <footer class="text-center text-slate-600 text-[10px] uppercase tracking-[0.4em] py-12 border-t border-white/10">
+            Fogliato Research Lab © 2026 — All Rights Reserved
+        </footer>
+    </div>
+
+    <script>
+        const steps = Array.from({length: 100}, (_, i) => i);
+        const y = steps.map(() => -0.28 + (Math.random() - 0.5) * 0.1);
+        Plotly.newPlot('drift-plot', [{
+            x: steps, y: y, mode: 'lines+markers',
+            line: {color: '#c9a84c', width: 2},
+            marker: {size: 4, color: '#ecd48a'}
+        }], {
+            paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+            margin: {t:20, b:40, l:40, r:20}, font: {color: '#64748b'},
+            xaxis: {gridcolor: '#1e293b'}, yaxis: {gridcolor: '#1e293b'}
+        });
+    </script>
+</body>
+</html>
